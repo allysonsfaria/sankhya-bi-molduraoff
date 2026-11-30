@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Dashboard.html5 (simulado)</title>
+<style>
+  html, body { margin: 0; height: 100%; }
+  .DashWindow { position: relative; width: 100%; height: 100%; background: #eee; }
+  .DashWindow-TopBar { width: 100%; height: 27px; background: #d9d9d9; }
+  .VCompactBar { width: 20px; height: 100%; background: #bbb; }
+  .dashWindow-size { padding: 6px; border: 2px solid #888; margin: 4px; box-shadow: 0 0 6px #000; }
+  .chartConfigButton { position: absolute; right: 30px; top: 40px; }
+  iframe { width: 100%; height: 100%; border: 0; display: block; }
+</style>
+</head>
+<body>
+<!-- Estrutura resumida do Dashboard.html5 (ver references/anatomia-moldura.md). -->
+<div class="DashWindow">
+  <div style="position: absolute; top: 0px; left: 0px; right: 0px; height: 27px;">
+    <table class="DashWindow-TopBar"><tr><td class="DashWindow-TopBar-Title">Título do componente</td><td>✎ ℹ ⟳ ⤢</td></tr></table>
+  </div>
+  <div style="position: absolute; inset: 27px 0px 0px;">
+    <div class="DashWindow-Container" style="width: 100%; height: 100%;">
+      <div class="m-LevelContainer dashWindow-size" style="width: 90%; height: 90%;">
+        <iframe src="componente.html"></iframe>
+      </div>
+    </div>
+  </div>
+  <div class="GLVY3WBPVC" style="position: absolute; top: 27px; right: 0px; bottom: 0px;"><div class="VCompactBar">«</div></div>
+  <button class="gwt-Button chartConfigButton">config</button>
+</div>
+</body>
+</html>

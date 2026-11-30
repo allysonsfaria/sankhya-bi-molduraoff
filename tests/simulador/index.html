@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Simulador da moldura Sankhya (lançador)</title>
+<style>
+  html, body { margin: 0; height: 100%; font: 13px system-ui, sans-serif; }
+  #raiz { position: relative; height: 100%; }
+  #resultado { position: fixed; right: 8px; top: 8px; z-index: 9; background: #fff; border: 1px solid #999; padding: 6px 10px; white-space: pre; }
+  .Info-panelTelaPersonalizada { background: #fff3cd; height: 28px; line-height: 28px; padding: 0 8px; }
+</style>
+</head>
+<body>
+<!-- Imita o documento do topo de um lançador: camadas GWT posicionadas por top/bottom inline em px. -->
+<div id="raiz">
+  <div id="camadaDash" style="position: absolute; left: 0px; right: 0px; top: 0px; bottom: 40px;">
+    <iframe id="frameDash" src="dashboard.html" style="width: 100%; height: 100%; border: 0;"></iframe>
+  </div>
+  <div id="camadaAviso" style="position: absolute; left: 0px; right: 0px; bottom: 0px; height: 40px;">
+    <div style="width: 100%; height: 100%; position: absolute; inset: 0px;"><div><div class="Info-panelTelaPersonalizada" style="margin: 6px;"><span id="avisoTelaPersonalizada">Você está em uma tela personalizada.</span> <a class="gwt-Anchor" href="#">Saiba mais</a></div></div></div>
+  </div>
+</div>
+<div id="resultado">verificando em 3,5 s...</div>
+<script>
+// Confere, depois das repetições do bloco (400 ms, 1,5 s) e do aviso tardio (2,5 s), se a moldura sumiu.
+setTimeout(function () {
+  var dash = document.getElementById('frameDash').contentDocument;
+  var vis = function (el) { return !!el && getComputedStyle(el).display !== 'none' && el.getClientRects().length > 0; };
+  var area = dash.querySelector('.DashWindow-Container').parentElement;
+  var componente = dash.querySelector('iframe');
+  var checagens = {
+    barraTituloOculta: !vis(dash.querySelector('.DashWindow-TopBar-Title')),
+    botaoConfigOculto: !vis(dash.querySelector('.chartConfigButton')),
+    barraVerticalOculta: !vis(dash.querySelector('.VCompactBar').parentElement),
+    areaNoTopo: area.getBoundingClientRect().top === 0,
+    componenteLarguraTotal: Math.round(componente.getBoundingClientRect().width) === dash.documentElement.clientWidth,
+    semBordaNoGadget: getComputedStyle(dash.querySelector('.dashWindow-size')).borderTopWidth === '0px',
+    avisoOculto: !vis(document.getElementById('camadaAviso')),
+    alturaDevolvida: document.getElementById('camadaDash').style.bottom === '0px',
+    avisoTardioOculto: !vis(document.getElementById('camadaAvisoTardio'))
+  };
+  var falhas = Object.keys(checagens).filter(function (k) { return !checagens[k]; });
+  var saida = document.getElementById('resultado');
+  saida.textContent = (falhas.length ? 'FALHOU: ' + falhas.join(', ') : 'PASSOU') + '\n' + JSON.stringify(checagens, null, 1);
+  saida.dataset.status = falhas.length ? 'falhou' : 'passou';
+}, 3500);
+
+// Aviso recolocado depois de 1,5 s: só o MutationObserver do bloco pega este.
+setTimeout(function () {
+  var raiz = document.getElementById('raiz');
+  raiz.querySelector('#camadaDash').style.bottom = '30px';
+  var tardia = document.createElement('div');
+  tardia.id = 'camadaAvisoTardio';
+  tardia.setAttribute('style', 'position: absolute; left: 0px; right: 0px; bottom: 0px; height: 30px;');
+  tardia.innerHTML = '<div style="width: 100%; height: 100%; position: absolute; inset: 0px;"><div><div class="Info-panelTelaPersonalizada">Aviso tardio</div></div></div>';
+  raiz.appendChild(tardia);
+}, 2500);
+</script>
+</body>
+</html>

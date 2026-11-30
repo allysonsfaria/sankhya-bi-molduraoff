@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: aviso-tela-personalizada
+expected_outcome: |
+  A resposta explica que o aviso só aparece no lançador, fica num documento acima do Dashboard.html5 e que esconder só o aviso deixa a camada ocupando altura; entrega o bloco que sobe até top, esconde a camada e devolve a altura às irmãs.
