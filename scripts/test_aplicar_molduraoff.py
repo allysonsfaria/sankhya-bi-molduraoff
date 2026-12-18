@@ -71,5 +71,16 @@ class TestAplicar(unittest.TestCase):
         self.assertNotIn(b"molduraoff-css", self.arquivo.read_bytes())
 
 
+class TestAssets(unittest.TestCase):
+    def test_js_aplica_nos_vizinhos_as_mesmas_regras_do_css(self):
+        css = (alvo.PASTA_ASSETS / "molduraoff.css").read_text(encoding="utf-8")
+        js = (alvo.PASTA_ASSETS / "molduraoff.js").read_text(encoding="utf-8")
+        regras = [linha for linha in css.splitlines() if linha and not linha.startswith(("/*", " *"))]
+        self.assertTrue(regras)
+        for regra in regras:
+            self.assertIn(regra, js)
+        self.assertEqual(alvo.ler_versao(css), alvo.ler_versao(js))
+
+
 if __name__ == "__main__":
     unittest.main()

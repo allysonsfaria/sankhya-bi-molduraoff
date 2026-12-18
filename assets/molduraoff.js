@@ -1,10 +1,11 @@
-/* sankhya-bi-molduraoff @versao 1.1.0
+/* sankhya-bi-molduraoff @versao 1.2.0
  * Remove a moldura que o Sankhya desenha em volta de um componente HTML5 de BI:
  * barra de título com ícones, botão de configuração GWT, barra vertical de 20px,
  * deslocamento de 27px no topo, folgas/bordas da janela do gadget e o aviso
  * "Você está em uma tela personalizada" quando aberto por lançador.
  * Precisa rodar DENTRO do iframe do componente (html5component.mge).
- * Dashboard com vários gadgets: limpa todas as janelas (.DashWindow), com ou sem o bloco.
+ * Dashboard com vários gadgets: limpa todas as janelas (.DashWindow), com ou sem o bloco,
+ * e dá a todas a mesma barra de rolagem.
  * ES5 de propósito: roda em qualquer navegador que abre o Sankhya, sem transpilar.
  */
 (function () {
@@ -50,6 +51,33 @@
       });
     };
 
+    // Sem moldura os gadgets encostam uns nos outros: todos recebem a mesma barra fina de trilho sólido
+    // (as mesmas regras de molduraoff.css) e body sem margem, senão a margem padrão de 8px corta o rodapé.
+    var estiloGadget =
+      'html, body { margin: 0; } ' +
+      '::-webkit-scrollbar { width: 10px; height: 10px; } ' +
+      '::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background: #F1F3F5; } ' +
+      '::-webkit-scrollbar-thumb { background: #C9CCD1; border: 2px solid transparent; border-radius: 99px; background-clip: padding-box; } ' +
+      '::-webkit-scrollbar-thumb:hover { background-color: #8F96A3; } ' +
+      '@supports not selector(::-webkit-scrollbar) { * { scrollbar-width: thin; scrollbar-color: #C9CCD1 #F1F3F5; } }';
+    var padronizarGadget = function (iframe) {
+      try {
+        var d = iframe.contentDocument;
+        if (!d || !d.head || d.getElementById('molduraoff-gadget')) return;
+        var estilo = d.createElement('style');
+        estilo.id = 'molduraoff-gadget';
+        estilo.textContent = estiloGadget;
+        d.head.appendChild(estilo);
+      } catch (e) { /* gadget de outra origem: fica com a barra dele */ }
+    };
+    // Gadget que ainda carrega troca de documento no load e perde o estilo: reaplica nesse momento.
+    var vigiarGadget = function (iframe) {
+      padronizarGadget(iframe);
+      if (iframe.molduraoffVigiado) return;
+      iframe.molduraoffVigiado = true;
+      iframe.addEventListener('load', function () { padronizarGadget(iframe); });
+    };
+
     var esconderMoldura = function () {
       // Wrapper de cada janela fica deslocado 27px (altura da barra): puxa ao topo.
       cada(pd, '.DashWindow-Container', function (c) {
@@ -61,6 +89,7 @@
       });
       semFolgas(window.frameElement);
       cada(pd, '.DashWindow iframe', semFolgas);
+      cada(pd, '.DashWindow iframe', vigiarGadget);
       // Lançador (tela do menu configurada como dashboard): o aviso fica num documento acima do Dashboard.html5.
       for (var w = parent; ; w = w.parent) {
         try { semAviso(w.document); } catch (e) { /* outra origem */ }

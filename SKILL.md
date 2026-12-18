@@ -55,7 +55,7 @@ Regras do bloco:
 
 ### Barra de rolagem e scroll externo
 
-O CSS deixa a barra fina e sem setas. `scrollbar-color` só entra via `@supports not selector(::-webkit-scrollbar)`, porque no Chrome 121+ ele faz o navegador ignorar `::-webkit-scrollbar`.
+O CSS deixa a barra fina, sem setas e com trilho sólido (`#F1F3F5`): sem moldura os gadgets encostam e um trilho transparente some dentro do vizinho. `scrollbar-color` só entra via `@supports not selector(::-webkit-scrollbar)`, porque no Chrome 121+ ele faz o navegador ignorar `::-webkit-scrollbar`.
 
 Escolha o overflow do `body` pelo layout do componente:
 - raiz com `height: 100vh` e grade rolando por dentro → acrescente `html, body { overflow: hidden; }` para não aparecer uma segunda barra externa;
@@ -75,7 +75,7 @@ Se algo falhar, siga `references/diagnostico.md` (sintoma → causa → ajuste, 
 
 - **Origem cruzada:** se o iframe do componente vier de outra origem, `parent.document` lança exceção, o `catch` engole e a moldura fica. Não há contorno pelo lado do componente.
 - **Seletores dependem da versão do Sankhya:** `.DashWindow-Container`, `.DashWindow-TopBar-Title`, `.VCompactBar`, `.chartConfigButton`, `.dashWindow-size`, `.Info-panelTelaPersonalizada`. Mudou a versão e a moldura voltou: revalide com o diagnóstico.
-- **Vários gadgets no mesmo dashboard (validado em 17/12/2026, v1.1.0):** todos dividem o mesmo `Dashboard.html5`, uma `.DashWindow` por gadget. O bloco limpa **todas** as janelas, de propósito: um dashboard sem moldura não deve mostrar barra em nenhum gadget. Não há como manter a moldura só num vizinho. O recuo interno de um gadget sem o bloco (margem padrão de 8px do `body`) é dele: some aplicando também o CSS da skill nesse gadget.
+- **Vários gadgets no mesmo dashboard (validado em 17/12/2026, v1.2.0):** todos dividem o mesmo `Dashboard.html5`, uma `.DashWindow` por gadget. O bloco limpa **todas** as janelas, de propósito: um dashboard sem moldura não deve mostrar barra em nenhum gadget. Não há como manter a moldura só num vizinho. Desde a v1.2.0 o bloco também injeta em cada gadget do dashboard as regras de `molduraoff.css` (`<style id="molduraoff-gadget">`): todos ficam com a mesma barra e com `body` sem margem. Sem isso, um gadget sem o bloco mostra a barra padrão do navegador e, com raiz em `100vh`, perde 16px no rodapé por causa da margem padrão de 8px. Gadget de outra origem fica como está.
 - **Zerar margin/padding/border dos ancestrais** é amplo dentro da cadeia do gadget: pode deslocar algo que dependa de padding em outra versão.
 - **`:has()`** exige navegador com suporte; o JS com `closest('table')` cobre quando não há.
 - **Devolução de altura do aviso** assume que a camada irmã tem `top`/`bottom` inline igual à altura da camada do aviso.
