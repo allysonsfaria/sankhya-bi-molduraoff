@@ -79,6 +79,7 @@ Se algo falhar, siga `references/diagnostico.md` (sintoma → causa → ajuste, 
 - **Zerar margin/padding/border dos ancestrais** é amplo dentro da cadeia do gadget: pode deslocar algo que dependa de padding em outra versão.
 - **`:has()`** exige navegador com suporte; o JS com `closest('table')` cobre quando não há.
 - **Devolução de altura do aviso** assume que a camada irmã tem `top`/`bottom` inline igual à altura da camada do aviso.
+- **Marca de customizado no menu:** o bloco só esconde o aviso no DOM. Para tirar a marca do item de menu na origem (`TRDCON.ADICIONAL`/`CONTROLE`), com backup e reversão, veja `references/menu-personalizado-trdcon.md`. Só a pedido do usuário: é alteração direta em tabela de sistema.
 - **Sem opção nativa conhecida:** se o Construtor ganhar opção de gadget sem moldura, ela é preferível a mexer no DOM do pai.
 
 ## Armadilha vizinha: executeQuery corta em ~1000 linhas
@@ -96,5 +97,6 @@ Ao revisar ou gerar componente HTML5 de BI, confira também o teto silencioso do
 | `scripts/test_aplicar_molduraoff.py` | Testes do script (`python -m unittest scripts/test_aplicar_molduraoff.py`). |
 | `references/anatomia-moldura.md` | Estrutura do DOM do Sankhya e por que cada passo existe. Ler antes de alterar o bloco. |
 | `references/diagnostico.md` | Moldura voltou ou layout errado: sintomas, causas e snippets de console. |
+| `references/menu-personalizado-trdcon.md` | Usuário pede para tirar a marca de customizado/personalizada do item de menu pelo banco. |
 | `references/limite-executequery.md` | Teto de linhas do `executeQuery`/`JX.consultar` e paginação. |
 | `tests/simulador/` | Réplica mínima da moldura para validar o bloco num navegador. |

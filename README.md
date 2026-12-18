@@ -80,6 +80,7 @@ assets/exemplo-componente.jsp    componente mínimo já com o bloco
 scripts/aplicar_molduraoff.py    insere/atualiza/confere o bloco
 references/anatomia-moldura.md   DOM do Sankhya e por que cada passo existe
 references/diagnostico.md        sintoma → causa → ajuste, com snippets de console
+references/menu-personalizado-trdcon.md  tirar a marca de customizado do menu pelo banco (backup e reversão)
 references/limite-executequery.md  armadilha vizinha: executeQuery corta em ~1000 linhas
 tests/simulador/                 réplica da moldura para teste no navegador
 evals/                           casos de avaliação da skill
