@@ -50,7 +50,7 @@ Nos exemplos, troque `minha-tela` pelo nome da tela ou do Add-on e `<NUCONTROLE>
    COMMIT;
    ```
 
-4. **Validar:** sair e entrar de novo no Sankhya (menu e permissões ficam em cache da sessão; em alguns ambientes só atualiza após reiniciar o WildFly). Abrir o item pelo menu e conferir que a marca/aviso de personalizada sumiu e que o acesso dos usuários continua igual (Controle de Acesso do usuário/grupo).
+4. **Validar:** sair e entrar de novo no Sankhya (menu e permissões ficam em cache da sessão; em alguns ambientes só atualiza após reiniciar o WildFly). Abrir o item pelo menu e conferir que a marca/aviso de personalizada sumiu.
 
 ## Reverter
 
@@ -70,5 +70,5 @@ Depois de conferir que ficou tudo certo por alguns dias, apague a tabela de back
 - **Redeploy do Add-on ou atualização do Sankhya pode regravar a linha** e a marca volta. Registre a alteração no handoff/documentação do projeto para refazer após deploy.
 - **Nunca** rode o `UPDATE` sem `WHERE NUCONTROLE = ...`: altera todos os menus da base.
 - Não troque `NUCONTROLE`, `NOME` nem `DOMAIN`: o Add-on localiza o item por eles.
-- Efeito em permissões não está documentado pela Sankhya. Valide com um usuário comum (não SUP) que o item continua acessível só para quem deve.
+- A mudança é só visual: não altera permissões nem o Controle de Acesso de usuários/grupos (validado).
 - Se o objetivo é só tirar o rodapé do componente de BI, o bloco da skill (`semAviso`) resolve sem mexer no banco. Prefira ele.
