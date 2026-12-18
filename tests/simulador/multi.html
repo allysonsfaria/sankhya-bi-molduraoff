@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Simulador: vários gadgets no mesmo Dashboard.html5</title>
+<style>
+  html, body { margin: 0; height: 100%; font: 13px system-ui, sans-serif; }
+  .DashWindow { position: absolute; top: 0; bottom: 0; width: 50%; background: #eee; }
+  .DashWindow-TopBar { width: 100%; height: 27px; background: #d9d9d9; }
+  .VCompactBar { width: 20px; height: 100%; background: #bbb; }
+  .chartConfigButton { position: absolute; right: 30px; top: 40px; }
+  iframe { width: 100%; height: 100%; border: 0; display: block; }
+  #resultado { position: fixed; right: 8px; top: 8px; z-index: 9; background: #fff; border: 1px solid #999; padding: 6px 10px; white-space: pre; }
+</style>
+</head>
+<body>
+<!-- Como no Sankhya real: uma .DashWindow por gadget no mesmo documento; a VCompactBar é uma só, fora das janelas.
+     A janela com o bloco vem depois do vizinho: pegar só o primeiro .DashWindow-Container deixaria a dela com a faixa. -->
+<div class="DashWindow" id="janelaSemBloco" style="right: 0;">
+  <div style="position: absolute; top: 0px; left: 0px; right: 0px; height: 27px;">
+    <table class="DashWindow-TopBar"><tr><td class="DashWindow-TopBar-Title">Gadget sem bloco</td><td>✎ ℹ ⟳ ⤢</td></tr></table>
+  </div>
+  <div style="position: absolute; inset: 27px 0px 0px;">
+    <div class="DashWindow-Container" style="width: 100%; height: 100%;">
+      <div class="m-LevelContainer dashWindow-size" style="width: 100%; height: 100%;"><iframe srcdoc="<p>Vizinho sem o bloco: a moldura dele também some.</p>"></iframe></div>
+    </div>
+  </div>
+  <button class="gwt-Button chartConfigButton">config</button>
+</div>
+<div class="DashWindow" id="janelaComBloco" style="left: 0;">
+  <div style="position: absolute; top: 0px; left: 0px; right: 0px; height: 27px;">
+    <table class="DashWindow-TopBar"><tr><td class="DashWindow-TopBar-Title">Gadget com bloco</td><td>✎ ℹ ⟳ ⤢</td></tr></table>
+  </div>
+  <div style="position: absolute; inset: 27px 0px 0px;">
+    <div class="DashWindow-Container" style="width: 100%; height: 100%;">
+      <div class="m-LevelContainer dashWindow-size" style="width: 100%; height: 100%;"><iframe src="componente.html"></iframe></div>
+    </div>
+  </div>
+  <button class="gwt-Button chartConfigButton">config</button>
+</div>
+<div class="GLVY3WBPVC" style="position: absolute; top: 0; right: 0; bottom: 0;"><div class="VCompactBar">«</div></div>
+<div id="resultado">verificando em 2,5 s...</div>
+<script>
+// Um gadget com o bloco limpa o dashboard inteiro, inclusive a janela do vizinho sem o bloco.
+setTimeout(function () {
+  var vis = function (el) { return !!el && getComputedStyle(el).display !== 'none' && el.getClientRects().length > 0; };
+  var com = document.getElementById('janelaComBloco'), sem = document.getElementById('janelaSemBloco');
+  var topoArea = function (j) { return j.querySelector('.DashWindow-Container').parentElement.getBoundingClientRect().top; };
+  var checagens = {
+    comBlocoSemTitulo: !vis(com.querySelector('.DashWindow-TopBar-Title')),
+    comBlocoSemConfig: !vis(com.querySelector('.chartConfigButton')),
+    comBlocoAreaNoTopo: topoArea(com) === 0,
+    vizinhoSemTitulo: !vis(sem.querySelector('.DashWindow-TopBar-Title')),
+    vizinhoSemConfig: !vis(sem.querySelector('.chartConfigButton')),
+    vizinhoAreaNoTopo: topoArea(sem) === 0,
+    barraVerticalOculta: !vis(document.querySelector('.VCompactBar'))
+  };
+  var falhas = Object.keys(checagens).filter(function (k) { return !checagens[k]; });
+  var saida = document.getElementById('resultado');
+  saida.textContent = (falhas.length ? 'FALHOU: ' + falhas.join(', ') : 'PASSOU') + '\n' + JSON.stringify(checagens, null, 1);
+  saida.dataset.status = falhas.length ? 'falhou' : 'passou';
+}, 2500);
+</script>
+</body>
+</html>

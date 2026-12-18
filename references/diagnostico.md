@@ -34,7 +34,8 @@ Algum com `0` e a moldura ainda visível: a versão do Sankhya renomeou a classe
 | Rodapé "tela personalizada" ainda aparece | Seletor do aviso mudou ou a camada não tem `position: absolute` serializado com espaço | Snippet do aviso abaixo |
 | Rodapé some mas sobra faixa vazia | Irmã da camada usa altura diferente da camada (margem, borda) | Snippet do aviso abaixo; comparar `top`/`bottom` das irmãs com a altura |
 | Moldura volta depois de alguns segundos | Relayout do GWT após as repetições e fora do que o `MutationObserver` vê (só atributo mudou) | Acrescentar `attributes: true, attributeFilter: ['style']` ao observer, com cuidado para não entrar em laço |
-| Gadgets vizinhos perderam a moldura | Vários gadgets no mesmo `Dashboard.html5` | Ver "Limitações" no `SKILL.md`; restringir a raiz a `window.frameElement.closest('.DashWindow')` |
+| Gadgets vizinhos perderam a moldura | Esperado desde a v1.1.0: o bloco limpa todas as janelas do `Dashboard.html5` | Nenhum. Para manter a moldura de algum gadget, não use o bloco nesse dashboard |
+| Algum gadget do dashboard ainda tem faixa no topo | Bloco anterior à v1.1.0 (só ajustava o primeiro `.DashWindow-Container`) | Atualize com `scripts/aplicar_molduraoff.py` |
 | Duas barras de rolagem | Raiz em `100vh` e `body` com overflow | `html, body { overflow: hidden; }` |
 | Barra de rolagem com setas no Chrome | `scrollbar-color` aplicado fora do `@supports` | Manter `scrollbar-color` só dentro de `@supports not selector(::-webkit-scrollbar)` |
 

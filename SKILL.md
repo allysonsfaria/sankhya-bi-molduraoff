@@ -63,11 +63,11 @@ Escolha o overflow do `body` pelo layout do componente:
 
 ## Como validar
 
-1. **Simulador local (sem Sankhya):** na pasta da skill, `python -m http.server 8765` e abra `http://127.0.0.1:8765/tests/simulador/index.html`. Em 3,5 s o canto superior direito mostra `PASSOU` ou `FALHOU: <checagens>`. Serve para validar mudança no bloco, não substitui o teste no Sankhya.
+1. **Simulador local (sem Sankhya):** na pasta da skill, `python -m http.server 8765` e abra `http://127.0.0.1:8765/tests/simulador/index.html` (gadget único com lançador) e `multi.html` (vários gadgets no mesmo dashboard). Em poucos segundos o canto superior direito mostra `PASSOU` ou `FALHOU: <checagens>`. Serve para validar mudança no bloco, não substitui o teste no Sankhya.
 2. **No Sankhya, prévia do Construtor de Componentes de BI:** ao abrir, sem barra de título, ícones, botão de configuração, faixa lateral ou faixa branca no topo; última coluna visível sem maximizar.
 3. **Aberto por lançador** (tela do menu configurada como dashboard): sem o rodapé "Você está em uma tela personalizada" e componente indo até o fim da tela.
 4. **Redimensione e maximize:** a moldura não volta.
-5. **Dashboard com vários gadgets:** confira se só o gadget com o bloco perdeu a moldura e se os vizinhos seguem íntegros (cenário ainda não testado em produção, veja limitações).
+5. **Dashboard com vários gadgets:** basta um gadget com o bloco para todas as janelas do dashboard ficarem sem barra, botão de configuração e faixa no topo, inclusive gadgets sem o bloco e gráficos nativos.
 
 Se algo falhar, siga `references/diagnostico.md` (sintoma → causa → ajuste, com snippets de console).
 
@@ -75,7 +75,7 @@ Se algo falhar, siga `references/diagnostico.md` (sintoma → causa → ajuste, 
 
 - **Origem cruzada:** se o iframe do componente vier de outra origem, `parent.document` lança exceção, o `catch` engole e a moldura fica. Não há contorno pelo lado do componente.
 - **Seletores dependem da versão do Sankhya:** `.DashWindow-Container`, `.DashWindow-TopBar-Title`, `.VCompactBar`, `.chartConfigButton`, `.dashWindow-size`, `.Info-panelTelaPersonalizada`. Mudou a versão e a moldura voltou: revalide com o diagnóstico.
-- **Vários gadgets no mesmo dashboard (não testado):** se os gadgets dividirem o mesmo `Dashboard.html5`, a regra CSS injetada vale para o documento inteiro e esconde barra de título e botão de configuração de todos. Além disso, `querySelector('.DashWindow-Container')` e `querySelector('.VCompactBar')` pegam o primeiro do documento, que pode não ser o deste gadget. Só o ajuste de folgas segue a cadeia do próprio iframe. Nesse cenário, valide antes; se necessário, troque as buscas por `window.frameElement.closest('.DashWindow')` como raiz.
+- **Vários gadgets no mesmo dashboard (validado em 17/12/2026, v1.1.0):** todos dividem o mesmo `Dashboard.html5`, uma `.DashWindow` por gadget. O bloco limpa **todas** as janelas, de propósito: um dashboard sem moldura não deve mostrar barra em nenhum gadget. Não há como manter a moldura só num vizinho. O recuo interno de um gadget sem o bloco (margem padrão de 8px do `body`) é dele: some aplicando também o CSS da skill nesse gadget.
 - **Zerar margin/padding/border dos ancestrais** é amplo dentro da cadeia do gadget: pode deslocar algo que dependa de padding em outra versão.
 - **`:has()`** exige navegador com suporte; o JS com `closest('table')` cobre quando não há.
 - **Devolução de altura do aviso** assume que a camada irmã tem `top`/`bottom` inline igual à altura da camada do aviso.

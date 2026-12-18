@@ -63,10 +63,10 @@ git clone https://github.com/allysonsfaria/sankhya-bi-molduraoff.git ~/.claude/s
 
 ```bash
 python -m unittest scripts/test_aplicar_molduraoff.py   # script de aplicação (8 testes)
-python -m http.server 8765                              # depois abra http://127.0.0.1:8765/tests/simulador/index.html
+python -m http.server 8765                              # depois abra http://127.0.0.1:8765/tests/simulador/index.html e multi.html
 ```
 
-O simulador replica a estrutura da moldura (Dashboard.html5, lançador com aviso, aviso tardio) e mostra `PASSOU` ou as checagens que falharam. Ele valida mudanças no bloco; o teste final é sempre no Sankhya.
+O simulador replica a estrutura da moldura (Dashboard.html5, lançador com aviso, aviso tardio e, no `multi.html`, vários gadgets no mesmo dashboard) e mostra `PASSOU` ou as checagens que falharam. Ele valida mudanças no bloco; o teste final é sempre no Sankhya.
 
 `evals/` traz casos no formato do `claude plugin eval` para medir a skill com e sem ela.
 
@@ -88,6 +88,6 @@ evals/                           casos de avaliação da skill
 
 ## Limitações
 
-- Testado em Sankhya OM (Oracle, WildFly), na prévia do Construtor de Componentes de BI e aberto por lançador. **Não testado** num dashboard com vários gadgets.
+- Testado em Sankhya OM (Oracle, WildFly), na prévia do Construtor de Componentes de BI e aberto por lançador. Também validado num dashboard com vários gadgets: um gadget com o bloco limpa todas as janelas do dashboard.
 - Depende de o iframe do componente ter a mesma origem do `Dashboard.html5` (padrão `/mge`).
 - Os seletores (`.DashWindow-Container`, `.DashWindow-TopBar-Title`, `.VCompactBar`, `.chartConfigButton`, `.dashWindow-size`, `.Info-panelTelaPersonalizada`) podem mudar entre versões do Sankhya. Veja `references/diagnostico.md`.

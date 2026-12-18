@@ -12,9 +12,9 @@
   .raiz-componente { height: 100vh; display: flex; flex-direction: column; }
   .grade { flex: 1; overflow: auto; }
 </style>
-<!-- sankhya-bi-molduraoff-css:inicio v1.0.0 -->
+<!-- sankhya-bi-molduraoff-css:inicio v1.1.0 -->
 <style>
-/* sankhya-bi-molduraoff @versao 1.0.0
+/* sankhya-bi-molduraoff @versao 1.1.0
  * Barra de rolagem fina, sem setas, no tom do Design System.
  * No Chrome 121+ scrollbar-color faz o navegador ignorar ::-webkit-scrollbar,
  * por isso scrollbar-color só entra no navegador sem ::-webkit-scrollbar (Firefox).
@@ -41,14 +41,15 @@ html, body { margin: 0; }
     },
     function (erro) { document.getElementById('grade').textContent = 'Erro: ' + erro; });
 </script>
-<!-- sankhya-bi-molduraoff:inicio v1.0.0 -->
+<!-- sankhya-bi-molduraoff:inicio v1.1.0 -->
 <script>
-/* sankhya-bi-molduraoff @versao 1.0.0
+/* sankhya-bi-molduraoff @versao 1.1.0
  * Remove a moldura que o Sankhya desenha em volta de um componente HTML5 de BI:
  * barra de título com ícones, botão de configuração GWT, barra vertical de 20px,
  * deslocamento de 27px no topo, folgas/bordas da janela do gadget e o aviso
  * "Você está em uma tela personalizada" quando aberto por lançador.
  * Precisa rodar DENTRO do iframe do componente (html5component.mge).
+ * Dashboard com vários gadgets: limpa todas as janelas (.DashWindow), com ou sem o bloco.
  * ES5 de propósito: roda em qualquer navegador que abre o Sankhya, sem transpilar.
  */
 (function () {
@@ -56,14 +57,27 @@ html, body { margin: 0; }
   if (window === window.parent) return;
   try {
     var pd = parent.document;
+    var cada = function (raiz, seletor, fn) { Array.prototype.forEach.call(raiz.querySelectorAll(seletor), fn); };
     if (!pd.getElementById('molduraoff-estilo')) {
       var estiloPai = pd.createElement('style');
       estiloPai.id = 'molduraoff-estilo';
+      // Vale para o Dashboard.html5 inteiro: todas as janelas perdem barra de título e botão de config.
       estiloPai.textContent =
         '.VCompactBar, .gwt-Button.chartConfigButton { display: none !important; } ' +
         'table:has(.DashWindow-TopBar-Title) { display: none !important; }';
       pd.head.appendChild(estiloPai);
     }
+
+    // Folgas e bordas da janela do gadget: zera nos ancestrais do iframe até a raiz do Dashboard.html5.
+    var semFolgas = function (iframe) {
+      for (var n = iframe; n && n !== pd.documentElement; n = n.parentElement) {
+        ['margin', 'padding', 'border', 'box-shadow'].forEach(function (p) { n.style.setProperty(p, '0', 'important'); });
+        if (n.classList.contains('dashWindow-size')) {
+          n.style.setProperty('width', '100%', 'important');
+          n.style.setProperty('height', '100%', 'important');
+        }
+      }
+    };
 
     // Esconde a camada do aviso e devolve a altura dela às camadas irmãs (GWT posiciona por top/bottom inline em px).
     var semAviso = function (d) {
@@ -82,32 +96,29 @@ html, body { margin: 0; }
     };
 
     var esconderMoldura = function () {
-      // Wrapper do dash fica deslocado 27px (altura da barra): puxa ao topo.
-      var c = pd.querySelector('.DashWindow-Container');
-      if (c && c.parentElement) c.parentElement.style.setProperty('top', '0px', 'important');
+      // Wrapper de cada janela fica deslocado 27px (altura da barra): puxa ao topo.
+      cada(pd, '.DashWindow-Container', function (c) {
+        if (c.parentElement) c.parentElement.style.setProperty('top', '0px', 'important');
+      });
       // Wrapper da barra vertical (20px) continua ocupando espaço mesmo com a barra escondida.
-      var vb = pd.querySelector('.VCompactBar');
-      if (vb && vb.parentElement) vb.parentElement.style.setProperty('display', 'none', 'important');
-      // Folgas e bordas da janela do gadget: zera só nos ancestrais do iframe deste componente.
-      for (var n = window.frameElement; n && n !== pd.documentElement; n = n.parentElement) {
-        ['margin', 'padding', 'border', 'box-shadow'].forEach(function (p) { n.style.setProperty(p, '0', 'important'); });
-        if (n.classList.contains('dashWindow-size')) {
-          n.style.setProperty('width', '100%', 'important');
-          n.style.setProperty('height', '100%', 'important');
-        }
-      }
+      cada(pd, '.VCompactBar', function (vb) {
+        if (vb.parentElement) vb.parentElement.style.setProperty('display', 'none', 'important');
+      });
+      semFolgas(window.frameElement);
+      cada(pd, '.DashWindow iframe', semFolgas);
       // Lançador (tela do menu configurada como dashboard): o aviso fica num documento acima do Dashboard.html5.
       for (var w = parent; ; w = w.parent) {
         try { semAviso(w.document); } catch (e) { /* outra origem */ }
         if (w === top) break;
       }
       // Fallback do :has(): esconde a tabela da barra e a tabela externa que só a envolve.
-      var t = pd.querySelector('.DashWindow-TopBar-Title');
-      var tb = t && t.closest('table');
-      if (!tb) return;
-      tb.style.setProperty('display', 'none', 'important');
-      var ext = tb.parentElement && tb.parentElement.closest('table');
-      if (ext && !ext.querySelector('iframe')) ext.style.setProperty('display', 'none', 'important');
+      cada(pd, '.DashWindow-TopBar-Title', function (t) {
+        var tb = t.closest('table');
+        if (!tb) return;
+        tb.style.setProperty('display', 'none', 'important');
+        var ext = tb.parentElement && tb.parentElement.closest('table');
+        if (ext && !ext.querySelector('iframe')) ext.style.setProperty('display', 'none', 'important');
+      });
     };
 
     // O Sankhya mede a área do gadget ao abrir, com a moldura ainda visível: repete e dispara resize para forçar o relayout.

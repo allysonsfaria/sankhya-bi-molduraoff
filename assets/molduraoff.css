@@ -1,4 +1,4 @@
-/* sankhya-bi-molduraoff @versao 1.0.0
+/* sankhya-bi-molduraoff @versao 1.1.0
  * Barra de rolagem fina, sem setas, no tom do Design System.
  * No Chrome 121+ scrollbar-color faz o navegador ignorar ::-webkit-scrollbar,
  * por isso scrollbar-color só entra no navegador sem ::-webkit-scrollbar (Firefox).

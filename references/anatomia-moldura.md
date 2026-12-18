@@ -22,6 +22,15 @@ documento do topo (viewStack, Desktop, Construtor de Componentes de BI ou lança
 .gwt-Button.chartConfigButton         ← botão de configuração sobreposto ao iframe
 ```
 
+Dashboard com vários gadgets (conferido em Sankhya OM 4.36b244): o mesmo `Dashboard.html5` tem uma `.DashWindow` por gadget, cada uma com sua barra de título, `.DashWindow-Container` e `.chartConfigButton` (dentro de `.raiz`). A `.VCompactBar` é uma só, dentro de `.dyna-gadget`, fora das janelas:
+
+```
+.dyna-gadget
+ ├ .DashWindow (gadget 1)
+ ├ .DashWindow (gadget 2) …
+ └ .GLVY3WBPVC > .VCompactBar
+```
+
 `GLVY3WBPVC` é nome ofuscado pelo GWT e muda entre builds. O bloco nunca o usa; chega ao wrapper por `.VCompactBar` → `parentElement`.
 
 ## Por que cada passo existe
@@ -29,9 +38,9 @@ documento do topo (viewStack, Desktop, Construtor de Componentes de BI ou lança
 | Passo do bloco | Efeito que corrige |
 |---|---|
 | `<style>` no pai com `.VCompactBar`, `.chartConfigButton`, `table:has(.DashWindow-TopBar-Title)` | Esconde barra vertical, botão de config e a tabela da barra de título. Esconder só o texto do título deixa a faixa cinza com os ícones. |
-| `top: 0` no pai de `.DashWindow-Container` | A área continua deslocada 27px mesmo sem a barra: sobra faixa em branco no topo. |
-| `display: none` no pai de `.VCompactBar` | O wrapper da barra vertical ocupa os 20px mesmo com a barra filha escondida. |
-| Zerar `margin`, `padding`, `border`, `box-shadow` de `window.frameElement` até a raiz; `.dashWindow-size` em 100% | Folgas e bordas da janela do gadget. Só a cadeia deste iframe é tocada. |
+| `top: 0` no pai de **cada** `.DashWindow-Container` | A área continua deslocada 27px mesmo sem a barra: sobra faixa em branco no topo. |
+| `display: none` no pai de cada `.VCompactBar` | O wrapper da barra vertical ocupa os 20px mesmo com a barra filha escondida. |
+| Zerar `margin`, `padding`, `border`, `box-shadow` de cada iframe das janelas (e de `window.frameElement`) até a raiz; `.dashWindow-size` em 100% | Folgas e bordas das janelas. Com vários gadgets, todas as janelas são limpas; pegar só o primeiro elemento do documento deixava a faixa de 27px nas outras. |
 | `closest('table')` e tabela externa sem iframe | Fallback para navegador sem `:has()`. |
 | `parent.dispatchEvent(new Event('resize'))` | O Sankhya mede a área ao abrir (com moldura) e grava `width`/`height` inline em px na `.raiz`; só remede num `resize`. Sem isso, última coluna cortada até maximizar. |
 | Repetir em 0, 400 ms e 1,5 s | A barra pode ser desenhada depois do iframe carregar. Tempos empíricos. |
