@@ -1,6 +1,6 @@
 # Tirar a marca de "personalizada" do item de menu (TRDCON)
 
-O bloco da skill esconde o aviso "Você está em uma tela personalizada" pelo DOM, sem tocar no banco. A alternativa abaixo atua na origem: o item de menu deixa de ser marcado como adicional/customizado no controle de acesso (`TRDCON`). Use só quando o usuário pedir para tirar a marca de customizado do menu, não como passo padrão.
+O bloco da skill esconde o aviso "Você está em uma tela personalizada" pelo DOM, sem tocar no banco. A alternativa abaixo atua na origem: o item de menu deixa de ser marcado como adicional/customizado no controle de acesso (`TRDCON`). Validado em Sankhya OM (Oracle): após o UPDATE e novo login, o item deixa de aparecer como customizado. Use só quando o usuário pedir para tirar a marca de customizado do menu, não como passo padrão.
 
 **Isto é alteração direta em tabela de sistema.** Não há tela nativa que faça isso. Faça primeiro em base de teste/homologação, com backup, e só leve para produção com autorização expressa de quem responde pela base.
 
@@ -17,13 +17,15 @@ Observado numa base Sankhya OM (Oracle):
 
 ## Passo a passo
 
+Nos exemplos, troque `minha-tela` pelo nome da tela ou do Add-on e `<NUCONTROLE>` pelo número encontrado no passo 1 e `AAAAMMDD` pela data do dia.
+
 1. **Localizar o item** pelo nome da tela ou do Add-on:
 
    ```sql
    SELECT NUCONTROLE, NOME, DESCRCONTROLE, TIPOCONTROLE, CONTROLE, ADICIONAL, DOMAIN
      FROM TRDCON
-    WHERE UPPER(NOME) LIKE UPPER('%homologacao%')
-       OR UPPER(DESCRCONTROLE) LIKE UPPER('%homologacao%');
+    WHERE UPPER(NOME) LIKE UPPER('%minha-tela%')
+       OR UPPER(DESCRCONTROLE) LIKE UPPER('%minha-tela%');
    ```
 
    Escolha a linha com `TIPOCONTROLE = 'MN'` do item certo e anote o `NUCONTROLE`. Se vier mais de uma candidata, confirme com o usuário qual é antes de seguir.
@@ -31,8 +33,8 @@ Observado numa base Sankhya OM (Oracle):
 2. **Backup da linha** (tabela de backup com data no nome, para poder voltar):
 
    ```sql
-   CREATE TABLE AD_BKP_TRDCON_20261217 AS
-   SELECT * FROM TRDCON WHERE NUCONTROLE = 100204;
+   CREATE TABLE AD_BKP_TRDCON_AAAAMMDD AS
+   SELECT * FROM TRDCON WHERE NUCONTROLE = <NUCONTROLE>;
    ```
 
    Sem permissão de `CREATE TABLE`: guarde o resultado do `SELECT` do passo 1 (export ou print) antes de alterar.
@@ -42,7 +44,7 @@ Observado numa base Sankhya OM (Oracle):
    ```sql
    UPDATE TRDCON
       SET CONTROLE = NULL, ADICIONAL = 'N'
-    WHERE NUCONTROLE = 100204
+    WHERE NUCONTROLE = <NUCONTROLE>
       AND TIPOCONTROLE = 'MN';
    -- Deve retornar "1 linha atualizada". Diferente de 1: ROLLBACK e revise o filtro.
    COMMIT;
@@ -55,13 +57,13 @@ Observado numa base Sankhya OM (Oracle):
 ```sql
 UPDATE TRDCON T
    SET (CONTROLE, ADICIONAL) = (SELECT B.CONTROLE, B.ADICIONAL
-                                  FROM AD_BKP_TRDCON_20261217 B
+                                  FROM AD_BKP_TRDCON_AAAAMMDD B
                                  WHERE B.NUCONTROLE = T.NUCONTROLE)
- WHERE T.NUCONTROLE = 100204;
+ WHERE T.NUCONTROLE = <NUCONTROLE>;
 COMMIT;
 ```
 
-Depois de conferir que ficou tudo certo por alguns dias, apague a tabela de backup (`DROP TABLE AD_BKP_TRDCON_20261217`).
+Depois de conferir que ficou tudo certo por alguns dias, apague a tabela de backup (`DROP TABLE AD_BKP_TRDCON_AAAAMMDD`).
 
 ## Cuidados
 
