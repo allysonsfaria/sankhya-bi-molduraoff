@@ -37,7 +37,7 @@ Algum com `0` e a moldura ainda visível: a versão do Sankhya renomeou a classe
 | Gadgets vizinhos perderam a moldura | Esperado desde a v1.1.0: o bloco limpa todas as janelas do `Dashboard.html5` | Nenhum. Para manter a moldura de algum gadget, não use o bloco nesse dashboard |
 | Algum gadget do dashboard ainda tem faixa no topo | Bloco anterior à v1.1.0 (só ajustava o primeiro `.DashWindow-Container`) | Atualize com `scripts/aplicar_molduraoff.py` |
 | Barra de um gadget diferente da do vizinho, ou rodapé de gadget sem o bloco cortado | Bloco anterior à v1.2.0 (não padronizava os vizinhos) | Atualize com `scripts/aplicar_molduraoff.py` |
-| Gadget vizinho perdeu a barra de rolagem própria | Desde a v1.2.0 o bloco injeta `::-webkit-scrollbar` genérico em todos os gadgets e, com a mesma especificidade, vence a regra genérica do vizinho | No vizinho, declare a barra no elemento que rola (ex.: `.grade::-webkit-scrollbar`): seletor com classe é mais específico e continua valendo |
+| Gadget vizinho perdeu a barra de rolagem própria | Desde a v1.2.0 o bloco injeta `::-webkit-scrollbar` genérico em todos os gadgets e, com a mesma especificidade, vence a regra genérica do vizinho | No vizinho, declare a barra no elemento que rola (ex.: `.grade::-webkit-scrollbar`): seletor com classe é mais específico e continua valendo (validado no Sankhya em 17/12/2026, v1.2.0) |
 | Duas barras de rolagem | Raiz em `100vh` e `body` com overflow | `html, body { overflow: hidden; }` |
 | Barra de rolagem com setas no Chrome | `scrollbar-color` aplicado fora do `@supports` | Manter `scrollbar-color` só dentro de `@supports not selector(::-webkit-scrollbar)` |
 
